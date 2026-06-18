@@ -293,7 +293,7 @@ function renderFundLedger() {
 
   els.fundTableBody.innerHTML = records.map(record => {
     let amountClass = "amount-none";
-    let amountDisplay = "-";
+    let amountDisplay = money(record.amount);
     if (record.direction === "receivable") {
       amountClass = "amount-receivable";
       amountDisplay = `+${money(record.amount)}`;

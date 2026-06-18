@@ -114,39 +114,39 @@
           "requestedAmount": 760000,
           "deduction": 5000,
           "finalAmount": 755000,
-          "reason": "���̿�������ͨ�����������β��760000Ԫ����ֲ�Ϳ��ɫ��ۼ�5000Ԫ",
+          "reason": "工程竣工验收通过，申请结算尾款760000元，因局部涂料色差扣减5000元",
           "status": "paid",
           "statusText": "已结算",
-          "requestedBy": "�ܳа�",
+          "requestedBy": "周承包",
           "requestedAt": "2026-06-18T03:16:35.519Z",
-          "reviewedBy": "��ҵ��",
+          "reviewedBy": "林业主",
           "reviewedAt": "2026-06-18T03:16:36.326Z",
-          "reviewComment": "������ȫ�����˶�����ͬ������ͨ��",
+          "reviewComment": "资料齐全，金额核对无误，同意审批通过",
           "reviewDecision": "approved",
-          "paidBy": "�²���",
+          "paidBy": "陈财务",
           "paidAt": "2026-06-18T03:16:36.868Z",
-          "payComment": "�ʽ��Ѱ��ţ�����ת��֧�����"
+          "payComment": "资金已安排，网银转账支付完成"
         }
       ],
       "events": [
         {
           "id": "e-3817d8c0",
           "type": "结算支付",
-          "actor": "�²���",
-          "message": "�ʽ��Ѱ��ţ�����ת��֧�����",
+          "actor": "陈财务",
+          "message": "资金已安排，网银转账支付完成",
           "createdAt": "2026-06-18T03:16:36.868Z"
         },
         {
           "id": "e-9dcbc4d2",
           "type": "结算审批通过",
-          "actor": "��ҵ��",
-          "message": "������ȫ�����˶�����ͬ������ͨ��",
+          "actor": "林业主",
+          "message": "资料齐全，金额核对无误，同意审批通过",
           "createdAt": "2026-06-18T03:16:36.326Z"
         },
         {
           "id": "e-9c4c4e32",
           "type": "结算申请",
-          "actor": "�ܳа�",
+          "actor": "周承包",
           "message": "申请结算 755000 元。",
           "createdAt": "2026-06-18T03:16:35.519Z"
         },
