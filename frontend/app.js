@@ -288,9 +288,23 @@ function renderFundLedger() {
   }
 
   els.fundTableBody.innerHTML = records.map(record => {
-    const amountClass = record.direction === "receivable" ? "amount-receivable" : "amount-paid";
-    const amountPrefix = record.direction === "receivable" ? "+" : "-";
-    const typeClass = record.type === "settlement_submit" ? "type-submit" : "type-pay";
+    let amountClass = "amount-none";
+    let amountDisplay = "-";
+    if (record.direction === "receivable") {
+      amountClass = "amount-receivable";
+      amountDisplay = `+${money(record.amount)}`;
+    } else if (record.direction === "paid") {
+      amountClass = "amount-paid";
+      amountDisplay = `-${money(record.amount)}`;
+    }
+
+    let typeClass = "type-submit";
+    if (record.type === "acceptance_submit") typeClass = "type-acceptance-submit";
+    else if (record.type === "acceptance_approved") typeClass = "type-acceptance-approved";
+    else if (record.type === "acceptance_rejected") typeClass = "type-acceptance-rejected";
+    else if (record.type === "settlement_submit") typeClass = "type-submit";
+    else if (record.type === "settlement_pay") typeClass = "type-pay";
+
     return `
       <tr>
         <td class="time-col">${dateTimeFull(record.createdAt)}</td>
@@ -300,7 +314,7 @@ function renderFundLedger() {
         </td>
         <td><span class="fund-type ${typeClass}">${record.typeText}</span></td>
         <td>${record.actor}</td>
-        <td class="amount-col ${amountClass}">${amountPrefix}${money(record.amount)}</td>
+        <td class="amount-col ${amountClass}">${amountDisplay}</td>
         <td class="remark-col">${record.remark || "-"}</td>
       </tr>
     `;

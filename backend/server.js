@@ -281,6 +281,38 @@ async function handleApi(req, res, pathname) {
 
     let records = [];
     store.projects.forEach(project => {
+      project.acceptanceRequests.forEach(request => {
+        records.push({
+          id: `${request.id}-submit`,
+          projectId: project.id,
+          projectName: project.name,
+          projectCode: project.code,
+          type: "acceptance_submit",
+          typeText: "验收申请",
+          amount: 0,
+          actor: request.requestedBy,
+          createdAt: request.requestedAt,
+          remark: `验收范围：${request.scope}`,
+          direction: "none"
+        });
+
+        if (request.status === "approved" || request.status === "rejected") {
+          records.push({
+            id: `${request.id}-review`,
+            projectId: project.id,
+            projectName: project.name,
+            projectCode: project.code,
+            type: `acceptance_${request.status}`,
+            typeText: request.status === "approved" ? "验收通过" : "验收退回",
+            amount: 0,
+            actor: request.reviewedBy,
+            createdAt: request.reviewedAt,
+            remark: request.comment,
+            direction: "none"
+          });
+        }
+      });
+
       project.settlementRequests.forEach(request => {
         records.push({
           id: `${request.id}-submit`,
