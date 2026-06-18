@@ -276,6 +276,78 @@ async function handleApi(req, res, pathname) {
     return;
   }
 
+  if (req.method === "GET" && pathname === "/api/fund-ledger") {
+    const { projectId, startDate, endDate } = Object.fromEntries(new URL(req.url, `http://${req.headers.host}`).searchParams);
+
+    let records = [];
+    store.projects.forEach(project => {
+      project.settlementRequests.forEach(request => {
+        records.push({
+          id: `${request.id}-submit`,
+          projectId: project.id,
+          projectName: project.name,
+          projectCode: project.code,
+          type: "settlement_submit",
+          typeText: "结算申请",
+          amount: request.finalAmount,
+          requestedAmount: request.requestedAmount,
+          deduction: request.deduction,
+          actor: request.requestedBy,
+          createdAt: request.requestedAt,
+          remark: request.reason,
+          direction: "receivable"
+        });
+
+        if (request.status === "paid") {
+          records.push({
+            id: `${request.id}-pay`,
+            projectId: project.id,
+            projectName: project.name,
+            projectCode: project.code,
+            type: "settlement_pay",
+            typeText: "结算支付",
+            amount: request.finalAmount,
+            actor: request.paidBy,
+            createdAt: request.paidAt,
+            remark: request.payComment,
+            direction: "paid"
+          });
+        }
+      });
+    });
+
+    if (projectId && projectId !== "all") {
+      records = records.filter(item => item.projectId === projectId);
+    }
+
+    if (startDate) {
+      const start = new Date(startDate).getTime();
+      records = records.filter(item => new Date(item.createdAt).getTime() >= start);
+    }
+
+    if (endDate) {
+      const end = new Date(endDate).getTime() + 86400000 - 1;
+      records = records.filter(item => new Date(item.createdAt).getTime() <= end);
+    }
+
+    records.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+    const totalReceivable = records.filter(item => item.direction === "receivable").reduce((sum, item) => sum + item.amount, 0);
+    const totalPaid = records.filter(item => item.direction === "paid").reduce((sum, item) => sum + item.amount, 0);
+
+    sendJson(res, 200, {
+      records,
+      summary: {
+        totalCount: records.length,
+        totalReceivable,
+        totalPaid,
+        balance: totalReceivable - totalPaid
+      },
+      projects: store.projects.map(p => ({ id: p.id, name: p.name, code: p.code }))
+    });
+    return;
+  }
+
   const match = pathname.match(/^\/api\/projects\/([^/]+)\/(progress|acceptance|acceptance-review|settlement|settlement-pay)$/);
   if (!match || req.method !== "POST") {
     sendError(res, 404, "接口不存在");

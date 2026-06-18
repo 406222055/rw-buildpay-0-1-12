@@ -1,7 +1,14 @@
 const state = {
   data: null,
   selectedProjectId: "",
-  selectedUserId: "u-contractor"
+  selectedUserId: "u-contractor",
+  currentPage: "projects",
+  fundData: null,
+  fundFilters: {
+    projectId: "all",
+    startDate: "",
+    endDate: ""
+  }
 };
 
 const els = {
@@ -18,7 +25,21 @@ const els = {
   acceptanceForm: document.querySelector("#acceptanceForm"),
   reviewForm: document.querySelector("#reviewForm"),
   settlementForm: document.querySelector("#settlementForm"),
-  payForm: document.querySelector("#payForm")
+  payForm: document.querySelector("#payForm"),
+  navButtons: document.querySelectorAll(".nav button"),
+  pages: document.querySelectorAll(".page"),
+  fundProjectFilter: document.querySelector("#fundProjectFilter"),
+  fundStartDate: document.querySelector("#fundStartDate"),
+  fundEndDate: document.querySelector("#fundEndDate"),
+  fundQueryBtn: document.querySelector("#fundQueryBtn"),
+  fundResetBtn: document.querySelector("#fundResetBtn"),
+  fundTotalCount: document.querySelector("#fundTotalCount"),
+  fundTotalReceivable: document.querySelector("#fundTotalReceivable"),
+  fundTotalPaid: document.querySelector("#fundTotalPaid"),
+  fundBalance: document.querySelector("#fundBalance"),
+  fundAlert: document.querySelector("#fundAlert"),
+  fundTableBody: document.querySelector("#fundTableBody"),
+  fundRecordCount: document.querySelector("#fundRecordCount")
 };
 
 function money(value) {
@@ -207,6 +228,96 @@ function renderForms(project) {
   setFormDisabled(els.payForm, !hasPendingSettlement);
 }
 
+function switchPage(pageName) {
+  state.currentPage = pageName;
+  els.navButtons.forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.page === pageName);
+  });
+  els.pages.forEach(page => {
+    page.classList.toggle("active", page.dataset.page === pageName);
+  });
+
+  if (pageName === "fund") {
+    loadFundLedger();
+  }
+}
+
+async function loadFundLedger() {
+  const params = new URLSearchParams();
+  if (state.fundFilters.projectId) params.set("projectId", state.fundFilters.projectId);
+  if (state.fundFilters.startDate) params.set("startDate", state.fundFilters.startDate);
+  if (state.fundFilters.endDate) params.set("endDate", state.fundFilters.endDate);
+
+  try {
+    state.fundData = await request(`/api/fund-ledger?${params.toString()}`);
+    renderFundProjectOptions();
+    renderFundLedger();
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+}
+
+function renderFundProjectOptions() {
+  if (!state.fundData?.projects) return;
+  const currentValue = els.fundProjectFilter.value || state.fundFilters.projectId;
+  els.fundProjectFilter.innerHTML = `<option value="all">全部项目</option>` +
+    state.fundData.projects.map(p => `<option value="${p.id}">${p.code} · ${p.name}</option>`).join("");
+  els.fundProjectFilter.value = currentValue;
+}
+
+function renderFundLedger() {
+  if (!state.fundData) return;
+  const { records, summary } = state.fundData;
+
+  els.fundTotalCount.textContent = summary.totalCount;
+  els.fundTotalReceivable.textContent = money(summary.totalReceivable);
+  els.fundTotalPaid.textContent = money(summary.totalPaid);
+  els.fundBalance.textContent = money(summary.balance);
+  els.fundRecordCount.textContent = `共 ${records.length} 条记录`;
+
+  const listReceivable = records.filter(r => r.direction === "receivable").reduce((sum, r) => sum + r.amount, 0);
+  const listPaid = records.filter(r => r.direction === "paid").reduce((sum, r) => sum + r.amount, 0);
+  const isDataConsistent = Math.abs(listReceivable - summary.totalReceivable) < 0.01 &&
+    Math.abs(listPaid - summary.totalPaid) < 0.01;
+
+  els.fundAlert.style.display = isDataConsistent ? "none" : "flex";
+
+  if (records.length === 0) {
+    els.fundTableBody.innerHTML = `<tr><td colspan="6" class="empty-state">暂无数据</td></tr>`;
+    return;
+  }
+
+  els.fundTableBody.innerHTML = records.map(record => {
+    const amountClass = record.direction === "receivable" ? "amount-receivable" : "amount-paid";
+    const amountPrefix = record.direction === "receivable" ? "+" : "-";
+    const typeClass = record.type === "settlement_submit" ? "type-submit" : "type-pay";
+    return `
+      <tr>
+        <td class="time-col">${dateTimeFull(record.createdAt)}</td>
+        <td class="project-col">
+          <div class="project-name">${record.projectName}</div>
+          <div class="project-code">${record.projectCode}</div>
+        </td>
+        <td><span class="fund-type ${typeClass}">${record.typeText}</span></td>
+        <td>${record.actor}</td>
+        <td class="amount-col ${amountClass}">${amountPrefix}${money(record.amount)}</td>
+        <td class="remark-col">${record.remark || "-"}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function dateTimeFull(value) {
+  if (!value) return "-";
+  return new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(new Date(value));
+}
+
 function render() {
   if (!state.data) return;
   const project = currentProject();
@@ -233,6 +344,27 @@ function formData(form) {
 }
 
 function bindEvents() {
+  els.navButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      switchPage(btn.dataset.page);
+    });
+  });
+
+  els.fundQueryBtn.addEventListener("click", () => {
+    state.fundFilters.projectId = els.fundProjectFilter.value;
+    state.fundFilters.startDate = els.fundStartDate.value;
+    state.fundFilters.endDate = els.fundEndDate.value;
+    loadFundLedger();
+  });
+
+  els.fundResetBtn.addEventListener("click", () => {
+    state.fundFilters = { projectId: "all", startDate: "", endDate: "" };
+    els.fundProjectFilter.value = "all";
+    els.fundStartDate.value = "";
+    els.fundEndDate.value = "";
+    loadFundLedger();
+  });
+
   els.roleSelect.addEventListener("change", event => {
     state.selectedUserId = event.target.value;
     render();

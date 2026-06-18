@@ -74,15 +74,15 @@
       "contractor": "荣筑工程",
       "supervisor": "信合监理",
       "contractAmount": 760000,
-      "paidAmount": 228000,
-      "settlementAmount": 0,
+      "paidAmount": 760000,
+      "settlementAmount": 755000,
       "progress": 100,
       "stage": "竣工资料",
-      "status": "acceptance_requested",
-      "statusText": "待验收",
+      "status": "settled",
+      "statusText": "已结算",
       "riskLevel": "低",
       "deadline": "2026-06-29",
-      "updatedAt": "2026-06-18T01:27:47.345Z",
+      "updatedAt": "2026-06-18T02:10:34.687Z",
       "progressReports": [
         {
           "id": "r-seed-2",
@@ -99,17 +99,53 @@
           "id": "a-seed-1",
           "scope": "教学楼二至四层修缮工程",
           "evidence": "竣工图、材料合格证、现场照片已提交。",
-          "status": "pending",
-          "statusText": "待验收",
+          "status": "approved",
+          "statusText": "验收通过",
           "requestedBy": "周承包",
           "requestedAt": "2026-06-18T01:27:47.345Z",
-          "reviewedBy": "",
-          "reviewedAt": "",
-          "comment": ""
+          "reviewedBy": "???",
+          "reviewedAt": "2026-06-18T02:10:34.643Z",
+          "comment": "????"
         }
       ],
-      "settlementRequests": [],
+      "settlementRequests": [
+        {
+          "id": "s-b89a8a76",
+          "requestedAmount": 760000,
+          "deduction": 5000,
+          "finalAmount": 755000,
+          "reason": "??????,??5000??????",
+          "status": "paid",
+          "statusText": "已结算",
+          "requestedBy": "???",
+          "requestedAt": "2026-06-18T02:10:34.684Z",
+          "paidBy": "???",
+          "paidAt": "2026-06-18T02:10:34.687Z",
+          "payComment": "??????"
+        }
+      ],
       "events": [
+        {
+          "id": "e-0d30dd2d",
+          "type": "结算确认",
+          "actor": "???",
+          "message": "??????",
+          "createdAt": "2026-06-18T02:10:34.687Z"
+        },
+        {
+          "id": "e-f3e705e5",
+          "type": "结算申请",
+          "actor": "???",
+          "message": "申请结算 755000 元。",
+          "createdAt": "2026-06-18T02:10:34.684Z"
+        },
+        {
+          "id": "e-dc0964ff",
+          "type": "验收通过",
+          "actor": "???",
+          "message": "????",
+          "createdAt": "2026-06-18T02:10:34.643Z"
+        },
         {
           "id": "e-afcd143a",
           "type": "验收申请",

@@ -17,10 +17,11 @@
           </div>
         </div>
         <nav class="nav">
-          <button class="active" type="button">项目台账</button>
-          <button type="button">进度跟踪</button>
-          <button type="button">验收结算</button>
-          <button type="button">过程留痕</button>
+          <button class="active" type="button" data-page="projects">项目台账</button>
+          <button type="button" data-page="progress">进度跟踪</button>
+          <button type="button" data-page="settlement">验收结算</button>
+          <button type="button" data-page="fund">资金流水台账</button>
+          <button type="button" data-page="timeline">过程留痕</button>
         </nav>
       </aside>
 
@@ -38,92 +39,169 @@
 
         <section class="stats" id="stats"></section>
 
-        <section class="workspace">
-          <div class="project-list">
-            <div class="section-head">
-              <h2>项目</h2>
-              <button id="reloadBtn" type="button" title="刷新数据">刷新</button>
+        <section class="page page-projects active" data-page="projects">
+          <div class="workspace">
+            <div class="project-list">
+              <div class="section-head">
+                <h2>项目</h2>
+                <button id="reloadBtn" type="button" title="刷新数据">刷新</button>
+              </div>
+              <div id="projectList"></div>
             </div>
-            <div id="projectList"></div>
+
+            <div class="detail">
+              <section class="panel project-summary" id="projectSummary"></section>
+
+              <section class="panel">
+                <div class="section-head">
+                  <h2>流程状态</h2>
+                  <span class="hint" id="updatedAt"></span>
+                </div>
+                <div class="flow" id="flow"></div>
+              </section>
+
+              <section class="actions-grid">
+                <form class="panel form-panel" id="progressForm">
+                  <div class="section-head">
+                    <h2>进度上报</h2>
+                    <span class="hint">施工单位</span>
+                  </div>
+                  <label>进度百分比<input name="progress" type="number" min="0" max="100" required /></label>
+                  <label>当前阶段<input name="stage" required /></label>
+                  <label>进度说明<textarea name="summary" rows="3" required></textarea></label>
+                  <label>阻塞事项<textarea name="blockers" rows="2"></textarea></label>
+                  <button type="submit">提交进度</button>
+                </form>
+
+                <form class="panel form-panel" id="acceptanceForm">
+                  <div class="section-head">
+                    <h2>申请验收</h2>
+                    <span class="hint">进度 100% 后可提交</span>
+                  </div>
+                  <label>验收范围<input name="scope" required /></label>
+                  <label>验收资料<textarea name="evidence" rows="3" required></textarea></label>
+                  <button type="submit">提交验收申请</button>
+                </form>
+
+                <form class="panel form-panel" id="reviewForm">
+                  <div class="section-head">
+                    <h2>验收处理</h2>
+                    <span class="hint">监理/建设单位</span>
+                  </div>
+                  <label>验收结论
+                    <select name="decision">
+                      <option value="approved">验收通过</option>
+                      <option value="rejected">退回整改</option>
+                    </select>
+                  </label>
+                  <label>验收意见<textarea name="comment" rows="3" required></textarea></label>
+                  <button type="submit">提交验收结论</button>
+                </form>
+
+                <form class="panel form-panel" id="settlementForm">
+                  <div class="section-head">
+                    <h2>结算申请</h2>
+                    <span class="hint">验收通过后可提交</span>
+                  </div>
+                  <label>申请金额<input name="requestedAmount" type="number" min="1" required /></label>
+                  <label>扣减金额<input name="deduction" type="number" min="0" value="0" /></label>
+                  <label>结算说明<textarea name="reason" rows="3" required></textarea></label>
+                  <button type="submit">提交结算申请</button>
+                </form>
+
+                <form class="panel form-panel" id="payForm">
+                  <div class="section-head">
+                    <h2>财务确认</h2>
+                    <span class="hint">结算专员</span>
+                  </div>
+                  <label>确认说明<textarea name="payComment" rows="3" required></textarea></label>
+                  <button type="submit">确认结算</button>
+                </form>
+              </section>
+
+              <section class="panel timeline-panel">
+                <div class="section-head">
+                  <h2>过程记录</h2>
+                  <span class="hint">进度、验收、结算留痕</span>
+                </div>
+                <div id="timeline"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page page-fund" data-page="fund">
+          <div class="panel fund-header">
+            <div class="section-head">
+              <h2>资金流水台账</h2>
+              <span class="hint">按时间顺序展示所有结算申请与支付记录</span>
+            </div>
+            <div class="fund-filters">
+              <label class="filter-item">
+                <span>项目</span>
+                <select id="fundProjectFilter">
+                  <option value="all">全部项目</option>
+                </select>
+              </label>
+              <label class="filter-item">
+                <span>开始日期</span>
+                <input type="date" id="fundStartDate" />
+              </label>
+              <label class="filter-item">
+                <span>结束日期</span>
+                <input type="date" id="fundEndDate" />
+              </label>
+              <div class="filter-item filter-actions">
+                <button type="button" id="fundQueryBtn" class="btn-primary">查询</button>
+                <button type="button" id="fundResetBtn" class="btn-secondary">重置</button>
+              </div>
+            </div>
           </div>
 
-          <div class="detail">
-            <section class="panel project-summary" id="projectSummary"></section>
+          <div class="fund-summary">
+            <div class="stat"><span>流水笔数</span><strong id="fundTotalCount">0</strong></div>
+            <div class="stat"><span>应收总额</span><strong id="fundTotalReceivable">¥0</strong></div>
+            <div class="stat"><span>已付总额</span><strong id="fundTotalPaid">¥0</strong></div>
+            <div class="stat"><span>结余</span><strong id="fundBalance">¥0</strong></div>
+          </div>
 
-            <section class="panel">
-              <div class="section-head">
-                <h2>流程状态</h2>
-                <span class="hint" id="updatedAt"></span>
-              </div>
-              <div class="flow" id="flow"></div>
-            </section>
+          <div class="fund-alert" id="fundAlert" style="display:none;">
+            <span class="alert-icon">⚠</span>
+            <span class="alert-text">数据异常：列表明细加总与页面汇总数字不一致，请检查数据完整性。</span>
+          </div>
 
-            <section class="actions-grid">
-              <form class="panel form-panel" id="progressForm">
-                <div class="section-head">
-                  <h2>进度上报</h2>
-                  <span class="hint">施工单位</span>
-                </div>
-                <label>进度百分比<input name="progress" type="number" min="0" max="100" required /></label>
-                <label>当前阶段<input name="stage" required /></label>
-                <label>进度说明<textarea name="summary" rows="3" required></textarea></label>
-                <label>阻塞事项<textarea name="blockers" rows="2"></textarea></label>
-                <button type="submit">提交进度</button>
-              </form>
+          <div class="panel fund-table-panel">
+            <div class="section-head">
+              <h2>流水明细</h2>
+              <span class="hint" id="fundRecordCount">共 0 条记录</span>
+            </div>
+            <div class="fund-table-wrapper">
+              <table class="fund-table">
+                <thead>
+                  <tr>
+                    <th>时间</th>
+                    <th>项目</th>
+                    <th>类型</th>
+                    <th>操作人</th>
+                    <th class="amount-col">金额</th>
+                    <th>备注</th>
+                  </tr>
+                </thead>
+                <tbody id="fundTableBody">
+                  <tr><td colspan="6" class="empty-state">暂无数据</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
-              <form class="panel form-panel" id="acceptanceForm">
-                <div class="section-head">
-                  <h2>申请验收</h2>
-                  <span class="hint">进度 100% 后可提交</span>
-                </div>
-                <label>验收范围<input name="scope" required /></label>
-                <label>验收资料<textarea name="evidence" rows="3" required></textarea></label>
-                <button type="submit">提交验收申请</button>
-              </form>
-
-              <form class="panel form-panel" id="reviewForm">
-                <div class="section-head">
-                  <h2>验收处理</h2>
-                  <span class="hint">监理/建设单位</span>
-                </div>
-                <label>验收结论
-                  <select name="decision">
-                    <option value="approved">验收通过</option>
-                    <option value="rejected">退回整改</option>
-                  </select>
-                </label>
-                <label>验收意见<textarea name="comment" rows="3" required></textarea></label>
-                <button type="submit">提交验收结论</button>
-              </form>
-
-              <form class="panel form-panel" id="settlementForm">
-                <div class="section-head">
-                  <h2>结算申请</h2>
-                  <span class="hint">验收通过后可提交</span>
-                </div>
-                <label>申请金额<input name="requestedAmount" type="number" min="1" required /></label>
-                <label>扣减金额<input name="deduction" type="number" min="0" value="0" /></label>
-                <label>结算说明<textarea name="reason" rows="3" required></textarea></label>
-                <button type="submit">提交结算申请</button>
-              </form>
-
-              <form class="panel form-panel" id="payForm">
-                <div class="section-head">
-                  <h2>财务确认</h2>
-                  <span class="hint">结算专员</span>
-                </div>
-                <label>确认说明<textarea name="payComment" rows="3" required></textarea></label>
-                <button type="submit">确认结算</button>
-              </form>
-            </section>
-
-            <section class="panel timeline-panel">
-              <div class="section-head">
-                <h2>过程记录</h2>
-                <span class="hint">进度、验收、结算留痕</span>
-              </div>
-              <div id="timeline"></div>
-            </section>
+        <section class="page page-timeline" data-page="timeline">
+          <div class="panel">
+            <div class="section-head">
+              <h2>过程留痕</h2>
+              <span class="hint">所有项目的进度、验收、结算过程记录</span>
+            </div>
+            <div class="timeline-all-hint">请切换到项目台账页查看详细过程记录。</div>
           </div>
         </section>
       </main>
