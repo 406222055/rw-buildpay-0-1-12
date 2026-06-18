@@ -204,9 +204,14 @@ function refreshProjectStatus(project) {
     project.statusText = "已结算";
     return;
   }
+  if (latestSettlement?.status === "reviewed") {
+    project.status = "settlement_reviewed";
+    project.statusText = "待支付";
+    return;
+  }
   if (latestSettlement?.status === "pending") {
     project.status = "settlement_requested";
-    project.statusText = "待结算";
+    project.statusText = "待审批";
     return;
   }
   if (latestAcceptance?.status === "approved") {
@@ -281,38 +286,6 @@ async function handleApi(req, res, pathname) {
 
     let records = [];
     store.projects.forEach(project => {
-      project.acceptanceRequests.forEach(request => {
-        records.push({
-          id: `${request.id}-submit`,
-          projectId: project.id,
-          projectName: project.name,
-          projectCode: project.code,
-          type: "acceptance_submit",
-          typeText: "验收申请",
-          amount: 0,
-          actor: request.requestedBy,
-          createdAt: request.requestedAt,
-          remark: `验收范围：${request.scope}`,
-          direction: "none"
-        });
-
-        if (request.status === "approved" || request.status === "rejected") {
-          records.push({
-            id: `${request.id}-review`,
-            projectId: project.id,
-            projectName: project.name,
-            projectCode: project.code,
-            type: `acceptance_${request.status}`,
-            typeText: request.status === "approved" ? "验收通过" : "验收退回",
-            amount: 0,
-            actor: request.reviewedBy,
-            createdAt: request.reviewedAt,
-            remark: request.comment,
-            direction: "none"
-          });
-        }
-      });
-
       project.settlementRequests.forEach(request => {
         records.push({
           id: `${request.id}-submit`,
@@ -329,6 +302,22 @@ async function handleApi(req, res, pathname) {
           remark: request.reason,
           direction: "receivable"
         });
+
+        if (request.status === "reviewed" || request.status === "paid") {
+          records.push({
+            id: `${request.id}-review`,
+            projectId: project.id,
+            projectName: project.name,
+            projectCode: project.code,
+            type: "settlement_review",
+            typeText: "结算审批",
+            amount: request.finalAmount,
+            actor: request.reviewedBy,
+            createdAt: request.reviewedAt,
+            remark: request.reviewComment,
+            direction: "none"
+          });
+        }
 
         if (request.status === "paid") {
           records.push({
@@ -380,7 +369,7 @@ async function handleApi(req, res, pathname) {
     return;
   }
 
-  const match = pathname.match(/^\/api\/projects\/([^/]+)\/(progress|acceptance|acceptance-review|settlement|settlement-pay)$/);
+  const match = pathname.match(/^\/api\/projects\/([^/]+)\/(progress|acceptance|acceptance-review|settlement|settlement-review|settlement-pay)$/);
   if (!match || req.method !== "POST") {
     sendError(res, 404, "接口不存在");
     return;
@@ -496,9 +485,13 @@ async function handleApi(req, res, pathname) {
         finalAmount: requestedAmount - deduction,
         reason,
         status: "pending",
-        statusText: "待结算",
+        statusText: "待审批",
         requestedBy,
         requestedAt: now(),
+        reviewedBy: "",
+        reviewedAt: "",
+        reviewComment: "",
+        reviewDecision: "",
         paidBy: "",
         paidAt: "",
         payComment: ""
@@ -507,10 +500,27 @@ async function handleApi(req, res, pathname) {
       appendEvent(project, "结算申请", requestedBy, `申请结算 ${requestedAmount - deduction} 元。`);
     }
 
-    if (action === "settlement-pay") {
+    if (action === "settlement-review") {
       const pending = project.settlementRequests.find(item => item.status === "pending");
       if (!pending) {
-        throw new Error("没有待确认的结算申请");
+        throw new Error("没有待审批的结算申请");
+      }
+      const reviewedBy = requireText(body.reviewedBy, "审批人");
+      const reviewComment = requireText(body.reviewComment, "审批意见");
+      pending.status = "reviewed";
+      pending.statusText = "待支付";
+      pending.reviewedBy = reviewedBy;
+      pending.reviewedAt = now();
+      pending.reviewComment = reviewComment;
+      pending.reviewDecision = "approved";
+      refreshProjectStatus(project);
+      appendEvent(project, "结算审批通过", reviewedBy, reviewComment);
+    }
+
+    if (action === "settlement-pay") {
+      const pending = project.settlementRequests.find(item => item.status === "reviewed");
+      if (!pending) {
+        throw new Error("没有待支付的结算申请");
       }
       const paidBy = requireText(body.paidBy, "确认人");
       const payComment = requireText(body.payComment, "确认说明");
@@ -522,7 +532,7 @@ async function handleApi(req, res, pathname) {
       project.settlementAmount = pending.finalAmount;
       project.paidAmount = Math.min(project.contractAmount, project.paidAmount + pending.finalAmount);
       refreshProjectStatus(project);
-      appendEvent(project, "结算确认", paidBy, payComment);
+      appendEvent(project, "结算支付", paidBy, payComment);
     }
 
     project.updatedAt = now();

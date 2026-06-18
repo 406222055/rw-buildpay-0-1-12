@@ -25,6 +25,7 @@ const els = {
   acceptanceForm: document.querySelector("#acceptanceForm"),
   reviewForm: document.querySelector("#reviewForm"),
   settlementForm: document.querySelector("#settlementForm"),
+  settlementReviewForm: document.querySelector("#settlementReviewForm"),
   payForm: document.querySelector("#payForm"),
   navButtons: document.querySelectorAll(".nav button"),
   pages: document.querySelectorAll(".page"),
@@ -214,18 +215,21 @@ function renderForms(project) {
   els.settlementForm.requestedAmount.value = Math.max(project.contractAmount - project.paidAmount, 1);
   els.settlementForm.deduction.value = 0;
   els.settlementForm.reason.value = "";
+  els.settlementReviewForm.reviewComment.value = "";
   els.payForm.payComment.value = "";
 
   const hasPendingAcceptance = project.acceptanceRequests.some(item => item.status === "pending");
   const hasApprovedAcceptance = project.acceptanceRequests.some(item => item.status === "approved");
   const hasPendingSettlement = project.settlementRequests.some(item => item.status === "pending");
+  const hasReviewedSettlement = project.settlementRequests.some(item => item.status === "reviewed");
   const hasPaidSettlement = project.settlementRequests.some(item => item.status === "paid");
 
   setFormDisabled(els.progressForm, project.status === "settled");
   setFormDisabled(els.acceptanceForm, project.progress < 100 || hasPendingAcceptance || hasApprovedAcceptance);
   setFormDisabled(els.reviewForm, !hasPendingAcceptance);
-  setFormDisabled(els.settlementForm, !hasApprovedAcceptance || hasPendingSettlement || hasPaidSettlement);
-  setFormDisabled(els.payForm, !hasPendingSettlement);
+  setFormDisabled(els.settlementForm, !hasApprovedAcceptance || hasPendingSettlement || hasReviewedSettlement || hasPaidSettlement);
+  setFormDisabled(els.settlementReviewForm, !hasPendingSettlement);
+  setFormDisabled(els.payForm, !hasReviewedSettlement);
 }
 
 function switchPage(pageName) {
@@ -299,10 +303,8 @@ function renderFundLedger() {
     }
 
     let typeClass = "type-submit";
-    if (record.type === "acceptance_submit") typeClass = "type-acceptance-submit";
-    else if (record.type === "acceptance_approved") typeClass = "type-acceptance-approved";
-    else if (record.type === "acceptance_rejected") typeClass = "type-acceptance-rejected";
-    else if (record.type === "settlement_submit") typeClass = "type-submit";
+    if (record.type === "settlement_submit") typeClass = "type-submit";
+    else if (record.type === "settlement_review") typeClass = "type-review";
     else if (record.type === "settlement_pay") typeClass = "type-pay";
 
     return `
@@ -449,6 +451,20 @@ function bindEvents() {
     try {
       await postAction(`/api/projects/${project.id}/settlement`, body);
       showToast("结算申请已提交");
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  });
+
+  els.settlementReviewForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const project = currentProject();
+    const user = currentUser();
+    const body = formData(els.settlementReviewForm);
+    body.reviewedBy = user.name;
+    try {
+      await postAction(`/api/projects/${project.id}/settlement-review`, body);
+      showToast("结算审批已提交");
     } catch (error) {
       showToast(error.message, "error");
     }

@@ -654,24 +654,14 @@ textarea:focus {
   color: var(--green);
 }
 
-.type-pay {
-  background: #fef3c7;
-  color: var(--amber);
-}
-
-.type-acceptance-submit {
+.type-review {
   background: #eff6ff;
   color: var(--blue);
 }
 
-.type-acceptance-approved {
-  background: #ecfdf5;
-  color: var(--green);
-}
-
-.type-acceptance-rejected {
-  background: #fef2f2;
-  color: var(--red);
+.type-pay {
+  background: #fef3c7;
+  color: var(--amber);
 }
 
 .empty-state {

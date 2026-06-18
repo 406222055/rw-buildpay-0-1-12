@@ -74,7 +74,7 @@
       "contractor": "荣筑工程",
       "supervisor": "信合监理",
       "contractAmount": 760000,
-      "paidAmount": 760000,
+      "paidAmount": 755000,
       "settlementAmount": 755000,
       "progress": 100,
       "stage": "竣工资料",
@@ -82,7 +82,7 @@
       "statusText": "已结算",
       "riskLevel": "低",
       "deadline": "2026-06-29",
-      "updatedAt": "2026-06-18T02:10:34.687Z",
+      "updatedAt": "2026-06-18T03:16:36.868Z",
       "progressReports": [
         {
           "id": "r-seed-2",
@@ -103,47 +103,58 @@
           "statusText": "验收通过",
           "requestedBy": "周承包",
           "requestedAt": "2026-06-18T01:27:47.345Z",
-          "reviewedBy": "???",
+          "reviewedBy": "许监理",
           "reviewedAt": "2026-06-18T02:10:34.643Z",
-          "comment": "????"
+          "comment": "资料齐全，工程质量符合要求，同意验收通过。"
         }
       ],
       "settlementRequests": [
         {
-          "id": "s-b89a8a76",
+          "id": "s-87fb7d5d",
           "requestedAmount": 760000,
           "deduction": 5000,
           "finalAmount": 755000,
-          "reason": "??????,??5000??????",
+          "reason": "���̿�������ͨ�����������β��760000Ԫ����ֲ�Ϳ��ɫ��ۼ�5000Ԫ",
           "status": "paid",
           "statusText": "已结算",
-          "requestedBy": "???",
-          "requestedAt": "2026-06-18T02:10:34.684Z",
-          "paidBy": "???",
-          "paidAt": "2026-06-18T02:10:34.687Z",
-          "payComment": "??????"
+          "requestedBy": "�ܳа�",
+          "requestedAt": "2026-06-18T03:16:35.519Z",
+          "reviewedBy": "��ҵ��",
+          "reviewedAt": "2026-06-18T03:16:36.326Z",
+          "reviewComment": "������ȫ�����˶�����ͬ������ͨ��",
+          "reviewDecision": "approved",
+          "paidBy": "�²���",
+          "paidAt": "2026-06-18T03:16:36.868Z",
+          "payComment": "�ʽ��Ѱ��ţ�����ת��֧�����"
         }
       ],
       "events": [
         {
-          "id": "e-0d30dd2d",
-          "type": "结算确认",
-          "actor": "???",
-          "message": "??????",
-          "createdAt": "2026-06-18T02:10:34.687Z"
+          "id": "e-3817d8c0",
+          "type": "结算支付",
+          "actor": "�²���",
+          "message": "�ʽ��Ѱ��ţ�����ת��֧�����",
+          "createdAt": "2026-06-18T03:16:36.868Z"
         },
         {
-          "id": "e-f3e705e5",
+          "id": "e-9dcbc4d2",
+          "type": "结算审批通过",
+          "actor": "��ҵ��",
+          "message": "������ȫ�����˶�����ͬ������ͨ��",
+          "createdAt": "2026-06-18T03:16:36.326Z"
+        },
+        {
+          "id": "e-9c4c4e32",
           "type": "结算申请",
-          "actor": "???",
+          "actor": "�ܳа�",
           "message": "申请结算 755000 元。",
-          "createdAt": "2026-06-18T02:10:34.684Z"
+          "createdAt": "2026-06-18T03:16:35.519Z"
         },
         {
           "id": "e-dc0964ff",
           "type": "验收通过",
-          "actor": "???",
-          "message": "????",
+          "actor": "许监理",
+          "message": "资料齐全，工程质量符合要求，同意验收通过。",
           "createdAt": "2026-06-18T02:10:34.643Z"
         },
         {
